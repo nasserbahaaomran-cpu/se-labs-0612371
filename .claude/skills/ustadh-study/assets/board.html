@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سبورة الدرس · أستاذ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Ustadh lesson board. Fill only the JSON in #board-data. Math: $...$ and $$...$$ in any text field. */
+:root{--bg:#f4f6f8;--card:#fff;--line:#d9e0e7;--ink:#13202e;--muted:#5a6878;--accent:#c2410c;--soft:#fdf0e8;--math-bg:#eef1f4;
+--display:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1620;--card:#15212d;--line:#283a4c;--ink:#e7eef5;--muted:#9eafc0;--soft:#2a1d15;--math-bg:#1d2a37;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(16px,4vw) 64px}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,5.5vw,2.6rem)} h2{font-size:1.25rem}
+p{margin:0}
+a{color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
+.bar{width:72px;height:5px;background:var(--accent);border-radius:2px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.92rem}
+.pg{font:500 .78rem var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap;text-decoration:none;background:var(--bg)}
+a.pg:hover{color:var(--accent);border-color:var(--accent)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:22px;height:6px;border-radius:2px;background:var(--line)}.dots i.done{background:var(--ink)}.dots i.cur{background:var(--accent)}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.step.cur{background:var(--soft);border:2px solid var(--accent)}
+.step.next{opacity:.72}
+.step .top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.step .no{font:700 1em var(--display);color:var(--muted);margin-inline-end:.35em}
+.step.cur .no,.step.cur h2{color:var(--accent)}
+.step .state{font-size:.8rem;color:var(--muted)}
+.arrow{text-align:center;color:var(--muted);font-size:1.3rem;line-height:1;margin:8px 0}
+.formula{text-align:center;font-size:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+figure img{max-width:100%;height:auto;background:#fff;border-radius:4px}
+figcaption{font-size:.85rem;color:var(--muted)}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:.92rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";font-family:var(--mono)}details[open] summary::before{content:"− "}
+details>div{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.check{background:var(--bg);border-radius:6px;padding:10px 14px}
+.foot{display:flex;justify-content:flex-start}
+.katex{direction:ltr;unicode-bidi:isolate;font-size:1.08em}
+:not(.katex-display)>.katex{background:var(--math-bg);border-radius:3px;padding:0 .25em}
+.katex-display{direction:ltr;margin:.4em 0;overflow-x:auto;overflow-y:hidden}
+.tex{direction:ltr;unicode-bidi:isolate;font:500 .92em var(--mono);background:var(--math-bg);border-radius:3px;padding:0 .3em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{direction:ltr}
+.plot{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border-radius:6px}
+.plot svg{width:100%;max-width:460px;direction:ltr;font-family:var(--mono)}
+.pg-grid{stroke:var(--line);stroke-width:1}.pg-axis{stroke:var(--ink);stroke-width:1.5}
+.pg-tick{fill:var(--muted);font-size:11px}.pg-lab{font-size:12px;font-weight:600;fill:var(--ink)}
+.pg-pt{fill:var(--accent)}.pg-open{fill:var(--card);stroke:var(--accent);stroke-width:2}
+.pg-drop{stroke:var(--accent);stroke-dasharray:4 3}
+.pg-out{font-weight:700;margin:0}.pg-cap{font-size:.85rem;color:var(--muted);margin:0}
+.pg-slider{display:flex;gap:10px;align-items:center;width:100%;max-width:460px}.pg-slider input{flex:1;direction:ltr}
+.note{font-size:.82rem;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="head"></header>
+<main id="steps"></main>
+</div>
+
+<script>
+window.ustadhPlot = function (el, P) {
+  const W = 440, H = 300, pad = 30;
+  const xmin = P.xmin ?? -5, xmax = P.xmax ?? 5, ymin = P.ymin ?? -2, ymax = P.ymax ?? 6;
+  const sx = x => pad + (x - xmin) / (xmax - xmin) * (W - 2 * pad);
+  const sy = y => H - pad - (y - ymin) / (ymax - ymin) * (H - 2 * pad);
+  const S = P.slider; let k = S ? Number(S.value) : 0;
+  const fns = (P.fns || []).map(f => { let fn; try { fn = new Function('x', 'k', 'with (Math) { return (' + f.expr + '); }'); } catch (e) { fn = () => NaN; } return { ...f, fn }; });
+  const cols = ['var(--accent)', '#2563eb', '#16a34a', '#9333ea'];
+  const fmt = v => { const r = Math.round(v * 100) / 100; return Number.isInteger(r) ? String(r) : String(r); };
+  const step = r => Math.max(1, Math.ceil(r / 12));
+  function roots() {
+    if (!P.solve || fns.length < 2) return [];
+    const d = x => fns[0].fn(x, k) - fns[1].fn(x, k), out = [], N = 4000, h = (xmax - xmin) / N;
+    const v = []; for (let i = 0; i <= N; i++) v.push(d(xmin + i * h));
+    for (let i = 1; i <= N; i++) {
+      const a0 = xmin + (i - 1) * h, b0 = xmin + i * h;
+      if (!isFinite(v[i]) || !isFinite(v[i - 1])) continue;
+      if (v[i - 1] * v[i] < 0) { let a = a0, b = b0; for (let j = 0; j < 60; j++) { const m = (a + b) / 2; if (d(a) * d(m) <= 0) b = m; else a = m; } out.push((a + b) / 2); }
+      else if (Math.abs(v[i]) < 1e-6 || (i < N && Math.abs(v[i]) < 2e-3 && Math.abs(v[i]) <= Math.abs(v[i - 1]) && Math.abs(v[i]) <= Math.abs(v[i + 1]))) out.push(b0);
+    }
+    return out.filter((x, i, a) => !a.slice(0, i).some(y => Math.abs(y - x) < 0.02));
+  }
+  function draw() {
+    let s = `<defs><clipPath id="c${el.dataset.pid}"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}"/></clipPath></defs>`;
+    const xs = step(xmax - xmin), ys = step(ymax - ymin);
+    for (let x = Math.ceil(xmin / xs) * xs; x <= xmax; x += xs) s += `<line x1="${sx(x)}" y1="${sy(ymin)}" x2="${sx(x)}" y2="${sy(ymax)}" class="pg-grid"/>` + (x ? `<text x="${sx(x)}" y="${Math.min(H - 10, Math.max(14, sy(0) + 15))}" class="pg-tick" text-anchor="middle">${x}</text>` : '');
+    for (let y = Math.ceil(ymin / ys) * ys; y <= ymax; y += ys) s += `<line x1="${sx(xmin)}" y1="${sy(y)}" x2="${sx(xmax)}" y2="${sy(y)}" class="pg-grid"/>` + (y ? `<text x="${Math.max(pad - 4, Math.min(W - 16, sx(0) - 6))}" y="${sy(y) + 4}" class="pg-tick" text-anchor="end">${y}</text>` : '');
+    if (ymin <= 0 && ymax >= 0) s += `<line x1="${sx(xmin)}" y1="${sy(0)}" x2="${sx(xmax)}" y2="${sy(0)}" class="pg-axis"/><text x="${W - pad + 6}" y="${sy(0) + 4}" class="pg-tick">x</text>`;
+    if (xmin <= 0 && xmax >= 0) s += `<line x1="${sx(0)}" y1="${sy(ymin)}" x2="${sx(0)}" y2="${sy(ymax)}" class="pg-axis"/><text x="${sx(0) + 6}" y="${pad - 8}" class="pg-tick">y</text>`;
+    fns.forEach((f, i) => {
+      let d = '', pen = false, last = null; const N = 600;
+      for (let j = 0; j <= N; j++) { const x = xmin + (xmax - xmin) * j / N, y = f.fn(x, k);
+        if (!isFinite(y) || Math.abs(y) > 1e4) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + sx(x).toFixed(1) + ' ' + sy(y).toFixed(1) + ' '; pen = true;
+        if (y >= ymin && y <= ymax) last = [x, y]; }
+      const c = f.color || cols[i % cols.length];
+      s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" clip-path="url(#c${el.dataset.pid})"/>`;
+      if (f.label && last) s += `<text x="${Math.min(W - pad - 4, sx(last[0]))}" y="${Math.max(pad + 12, sy(last[1]) - 8)}" fill="${c}" class="pg-lab" text-anchor="end">${f.label}</text>`;
+    });
+    (P.points || []).forEach(p => { s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" class="${p[3] ? 'pg-open' : 'pg-pt'}"/>` + (p[2] ? `<text x="${sx(p[0]) + 7}" y="${sy(p[1]) - 7}" class="pg-lab">${p[2]}</text>` : ''); });
+    const r = roots();
+    r.forEach(x => { const y = fns[0].fn(x, k); s += `<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(Math.max(ymin, Math.min(ymax, 0)))}" class="pg-drop"/><circle cx="${sx(x)}" cy="${sy(y)}" r="5" class="pg-pt"/>`; });
+    el.querySelector('svg').innerHTML = s;
+    const o = el.querySelector('.pg-out');
+    if (o) o.innerHTML = r.length ? 'نقاط التقاطع (الحلول): ' + r.map(x => `<bdi>x = ${fmt(x)}</bdi>`).join('، ') : 'ما في تقاطع، يعني ما في حل.';
+    const kv = el.querySelector('.pg-k'); if (kv) kv.textContent = fmt(k);
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${(P.title || 'رسم بياني').replace(/"/g, '')}"></svg>`
+    + (S ? `<label class="pg-slider">${S.label || 'k'} = <bdi class="pg-k"></bdi><input type="range" min="${S.min}" max="${S.max}" step="${S.step || 0.5}" value="${S.value}"></label>` : '')
+    + (P.solve ? '<p class="pg-out"></p>' : '') + (P.caption ? `<p class="pg-cap">${P.caption}</p>` : '');
+  if (S) el.querySelector('input').addEventListener('input', e => { k = Number(e.target.value); draw(); });
+  draw();
+};
+</script>
+
+<script type="application/json" id="board-data">
+{
+  "subject": "المادة",
+  "grade": "الصف",
+  "note": "",
+  "lesson": "عنوان الدرس",
+  "pages": [10, 14],
+  "accent": "#c2410c",
+  "source": { "label": "كتاب الطالب", "url": "", "offset": 0 },
+  "current": 1,
+  "steps": [
+    { "title": "الفكرة الأولى", "body": ["سطر أو سطرين بكلماتك، والرياضيات هكذا $f(x)=x^2$."], "formula": "", "page": 10,
+      "table": null, "figure": null, "more": [], "check": { "q": "سؤال تأكد قصير؟", "a": "الجواب." } }
+  ]
+}
+</script>
+
+<script>
+{
+const D = JSON.parse(document.getElementById('board-data').textContent
+  // LaTeX is full of backslashes and JSON wants each one doubled; double the ones that were left single.
+  .replace(/\\\\|\\(?!["\\\/]|u[0-9a-fA-F]{4}|[bfnrt](?![A-Za-z]))/g, m => m.length === 2 ? m : '\\\\'));
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list = v => Array.isArray(v) ? v : (v ? [v] : []);
+document.documentElement.style.setProperty('--accent', D.accent || '#c2410c');
+const src = D.source || {};
+const link = (p, t) => src.url ? `<a class="pg" href="${esc(src.url)}#page=${Number(p) + Number(src.offset || 0)}" target="_blank" rel="noopener">${t}</a>` : `<span class="pg">${t}</span>`;
+const pg = p => (p === undefined || p === null || p === '') ? '' : link(p, 'ص ' + ar(p));
+const S = D.steps || [], cur = Math.min(Math.max(Number(D.current) || 1, 1), S.length || 1);
+const pages = D.pages ? (Array.isArray(D.pages) ? D.pages : [D.pages]) : [];
+
+$('head').innerHTML = `<div class="bar"></div>
+<div class="meta"><span>${esc(D.subject)}</span><span>·</span><span>${esc(D.grade)}</span>${D.note ? `<span class="note">${esc(D.note)}</span>` : ''}${pages.length ? `<span>·</span>${link(pages[0], pages.length > 1 ? `ص ${ar(pages[0])} إلى ${ar(pages[1])}` : 'ص ' + ar(pages[0]))}` : ''}</div>
+<h1>${esc(D.lesson)}</h1>
+<div class="meta"><div class="dots" aria-hidden="true">${S.map((_, i) => `<i class="${i + 1 < cur ? 'done' : i + 1 === cur ? 'cur' : ''}"></i>`).join('')}</div><span>الخطوة ${ar(cur)} من ${ar(S.length)}</span></div>`;
+
+const table = t => t && t.rows ? `<table>${t.head ? `<thead><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+const fig = f => f && f.src ? `<figure><img src="${f.src}" alt="${esc(f.caption)}" loading="lazy"><figcaption>${esc(f.caption)} ${pg(f.page)}</figcaption></figure>` : '';
+
+$('steps').innerHTML = S.map((s, i) => {
+  const n = i + 1, state = n < cur ? 'done' : n === cur ? 'cur' : 'next';
+  const empty = !list(s.body).length && !s.formula && !s.table && !s.figure;
+  const label = state === 'done' ? 'خلصناها' : state === 'cur' ? 'هني الحين' : (empty ? 'الجاية' : '');
+  const inner = empty ? '' : `${list(s.body).map(p => `<p>${esc(p)}</p>`).join('')}
+    ${s.formula ? `<div class="formula">${esc(/\$/.test(s.formula) ? s.formula : '$$' + s.formula + '$$')}</div>` : ''}${table(s.table)}${fig(s.figure)}${s.plot ? `<div class="plot" data-pid="s${n}"></div>` : ''}${s.html || ''}
+    ${list(s.more).length ? `<details><summary>تفصيل أكثر</summary><div>${list(s.more).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}
+    ${s.check && s.check.q ? `<details class="check"><summary>سؤال تأكد</summary><div><p>${esc(s.check.q)}</p><details><summary>شوف الجواب</summary><div><p>${esc(s.check.a)}</p></div></details></div></details>` : ''}`;
+  return `${i ? '<div class="arrow" aria-hidden="true">↓</div>' : ''}<section class="step ${state}" id="s${n}" ${state === 'cur' ? 'aria-current="step"' : ''}>
+    <div class="top"><h2><span class="no">${ar(n)}</span> ${esc(s.title)}</h2><span class="state">${label}</span></div>${inner}<div class="foot">${pg(s.page)}</div></section>`;
+}).join('');
+
+S.forEach((s, i) => { if (s.plot) { const el = document.querySelector(`[data-pid="s${i + 1}"]`); if (el) try { window.ustadhPlot(el, s.plot); } catch (e) { el.textContent = ''; } } });
+let mathFailed = false;
+const DELIMS = [{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}];
+function texFallback(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.tex,.katex') ? 2 : 1 });
+  const nodes = []; while (w.nextNode()) if (/\$/.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const f = document.createDocumentFragment(); let last = 0; const t = n.nodeValue;
+    t.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, (m, a, b, i) => { f.append(t.slice(last, i)); const c = document.createElement('span'); c.className = 'tex'; c.dir = 'ltr'; c.textContent = a || b; f.append(c); last = i + m.length; });
+    f.append(t.slice(last)); n.replaceWith(f);
+  });
+}
+function M(el) {
+  if (window.renderMathInElement) { try { renderMathInElement(el, { delimiters: DELIMS, throwOnError: false, output: 'mathml' }); } catch (_) { texFallback(el); } }
+  else if (mathFailed) texFallback(el);
+}
+window.addEventListener('load', () => {
+  if (!window.renderMathInElement) mathFailed = true;
+  M(document.body);
+  if (cur > 1) { const c = $('s' + cur); if (c) c.scrollIntoView({ block: 'start' }); }
+});
+}
+</script>
+</body>
+</html>
