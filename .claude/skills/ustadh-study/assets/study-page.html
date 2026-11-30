@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة مراجعة · أستاذ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Ustadh review page template. Fill only the JSON in #study-data (and #visual if the lesson needs a custom piece). Math: $...$ and $$...$$ in any text, rendered by KaTeX. */
+:root{--bg:#f4f6f8;--card:#fff;--line:#d9e0e7;--ink:#13202e;--muted:#5a6878;--accent:#0a8fb0;--accent-soft:#e3f2f7;--ok:#1d7a4e;--ok-soft:#e4f3ea;--bad:#b3362e;--bad-soft:#fbe9e7;--math-bg:#eef1f4;
+--display:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1620;--card:#15212d;--line:#283a4c;--ink:#e7eef5;--muted:#9eafc0;--accent-soft:#12303b;--ok:#55c58b;--ok-soft:#15301f;--bad:#ff7a70;--bad-soft:#3a1c1a;--math-bg:#1d2a37;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 var(--body)}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(16px,4vw) 64px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,2.8rem)} h2{font-size:1.45rem} h3{font-size:1.1rem}
+p{margin:0}
+a{color:var(--accent)}
+.pg{font:500 .78rem var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap;text-decoration:none;background:var(--bg)}
+a.pg:hover{color:var(--accent);border-color:var(--accent)}
+header{display:flex;flex-direction:column;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.bar{width:72px;height:5px;background:var(--accent);border-radius:2px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.92rem}
+.goals{margin:0;padding-inline-start:1.2em;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card .book{font-size:.95rem;color:var(--muted);border-inline-start:3px solid var(--accent);padding-inline-start:10px}
+.foot{display:flex;justify-content:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+figure img{max-width:100%;height:auto;background:#fff;border-radius:4px;display:block}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center}
+.text-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;font-size:1.25rem;line-height:2.1;text-align:center}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:0}
+.terms div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.terms dt{font-weight:700} .terms dd{margin:0;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+#visual:empty{display:none}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,3vw,30px)}
+.strip{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-bottom:18px}
+.strip i{height:7px;background:var(--line);border-radius:1px}.strip i.cur{background:var(--ink)}.strip i.ok{background:var(--ok)}.strip i.bad{background:var(--bad)}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.tag{border:1px solid var(--line);border-radius:3px;padding:0 7px}.tag.alt{border-color:var(--accent);color:var(--accent)}
+.q{font-size:clamp(1.15rem,2.6vw,1.4rem);font-weight:700;line-height:1.6;margin-bottom:16px}
+.opts{display:grid;gap:9px}.opts.tf{grid-template-columns:1fr 1fr}
+button{font:inherit;cursor:pointer}
+.opt{text-align:start;padding:12px 16px;min-height:50px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:5px;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}.opt b{color:var(--muted);width:1.3em;flex:none}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{direction:ltr}
+.plot{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border-radius:6px}
+.plot svg{width:100%;max-width:460px;direction:ltr;font-family:var(--mono)}
+.pg-grid{stroke:var(--line);stroke-width:1}.pg-axis{stroke:var(--ink);stroke-width:1.5}
+.pg-tick{fill:var(--muted);font-size:11px}.pg-lab{font-size:12px;font-weight:600;fill:var(--ink)}
+.pg-pt{fill:var(--accent)}.pg-open{fill:var(--card);stroke:var(--accent);stroke-width:2}
+.pg-drop{stroke:var(--accent);stroke-dasharray:4 3}
+.pg-out{font-weight:700;margin:0}.pg-cap{font-size:.85rem;color:var(--muted);margin:0}
+.pg-slider{display:flex;gap:10px;align-items:center;width:100%;max-width:460px}.pg-slider input{flex:1;direction:ltr}
+.note{font-size:.82rem;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 8px}
+textarea{width:100%;min-height:110px;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);resize:vertical}
+.fb{margin-top:16px;padding:12px 16px;border-inline-start:4px solid var(--ok);background:var(--ok-soft);border-radius:3px;display:flex;flex-direction:column;gap:4px}
+.fb.bad{border-color:var(--bad);background:var(--bad-soft)}.fb.model{border-color:var(--accent);background:var(--accent-soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{font-weight:700;padding:10px 20px;min-height:44px;border-radius:5px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.score{font:700 clamp(2.6rem,8vw,4rem)/1 var(--display)}
+.topics{display:grid;gap:10px;margin:18px 0}
+.trow{display:grid;grid-template-columns:minmax(0,12em) 1fr auto;gap:12px;align-items:center;font-size:.92rem}
+.meter{height:9px;background:var(--line);border-radius:2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}.meter i.low{background:var(--bad)}
+.weak{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.weak li{padding:9px 14px;border:1px solid var(--line);border-inline-start:4px solid var(--bad);border-radius:3px;background:var(--card)}.weak li.fixed{border-inline-start-color:var(--ok)}
+.muted{color:var(--muted);font-size:.9rem}
+.katex{direction:ltr;unicode-bidi:isolate;font-size:1.08em}
+:not(.katex-display)>.katex{background:var(--math-bg);border-radius:3px;padding:0 .25em}
+.katex-display{direction:ltr;margin:.6em 0;overflow-x:auto;overflow-y:hidden}
+.tex{direction:ltr;unicode-bidi:isolate;font:500 .92em var(--mono);background:var(--math-bg);border-radius:3px;padding:0 .3em}
+@media (max-width:520px){.opts.tf{grid-template-columns:1fr}.trow{grid-template-columns:1fr auto}.trow .meter{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="head"></header>
+<section id="review"><h2>المراجعة</h2><div class="cards" id="cards"></div></section>
+<!-- Optional custom piece for this lesson (simulator, animated graph, tap-to-label diagram). Leave empty if not needed. -->
+<section id="visual"></section>
+<section id="terms-sec"><h2>المصطلحات</h2><dl class="terms" id="terms"></dl></section>
+<section id="quiz-sec"><h2>اختبر نفسك</h2><p class="muted">فكّر بالجواب قبل لا تختار. كل جواب معاه السبب والصفحة.</p><div class="sheet" id="sheet" aria-live="polite"></div></section>
+</div>
+
+<script>
+window.ustadhPlot = function (el, P) {
+  const W = 440, H = 300, pad = 30;
+  const xmin = P.xmin ?? -5, xmax = P.xmax ?? 5, ymin = P.ymin ?? -2, ymax = P.ymax ?? 6;
+  const sx = x => pad + (x - xmin) / (xmax - xmin) * (W - 2 * pad);
+  const sy = y => H - pad - (y - ymin) / (ymax - ymin) * (H - 2 * pad);
+  const S = P.slider; let k = S ? Number(S.value) : 0;
+  const fns = (P.fns || []).map(f => { let fn; try { fn = new Function('x', 'k', 'with (Math) { return (' + f.expr + '); }'); } catch (e) { fn = () => NaN; } return { ...f, fn }; });
+  const cols = ['var(--accent)', '#2563eb', '#16a34a', '#9333ea'];
+  const fmt = v => { const r = Math.round(v * 100) / 100; return Number.isInteger(r) ? String(r) : String(r); };
+  const step = r => Math.max(1, Math.ceil(r / 12));
+  function roots() {
+    if (!P.solve || fns.length < 2) return [];
+    const d = x => fns[0].fn(x, k) - fns[1].fn(x, k), out = [], N = 4000, h = (xmax - xmin) / N;
+    const v = []; for (let i = 0; i <= N; i++) v.push(d(xmin + i * h));
+    for (let i = 1; i <= N; i++) {
+      const a0 = xmin + (i - 1) * h, b0 = xmin + i * h;
+      if (!isFinite(v[i]) || !isFinite(v[i - 1])) continue;
+      if (v[i - 1] * v[i] < 0) { let a = a0, b = b0; for (let j = 0; j < 60; j++) { const m = (a + b) / 2; if (d(a) * d(m) <= 0) b = m; else a = m; } out.push((a + b) / 2); }
+      else if (Math.abs(v[i]) < 1e-6 || (i < N && Math.abs(v[i]) < 2e-3 && Math.abs(v[i]) <= Math.abs(v[i - 1]) && Math.abs(v[i]) <= Math.abs(v[i + 1]))) out.push(b0);
+    }
+    return out.filter((x, i, a) => !a.slice(0, i).some(y => Math.abs(y - x) < 0.02));
+  }
+  function draw() {
+    let s = `<defs><clipPath id="c${el.dataset.pid}"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}"/></clipPath></defs>`;
+    const xs = step(xmax - xmin), ys = step(ymax - ymin);
+    for (let x = Math.ceil(xmin / xs) * xs; x <= xmax; x += xs) s += `<line x1="${sx(x)}" y1="${sy(ymin)}" x2="${sx(x)}" y2="${sy(ymax)}" class="pg-grid"/>` + (x ? `<text x="${sx(x)}" y="${Math.min(H - 10, Math.max(14, sy(0) + 15))}" class="pg-tick" text-anchor="middle">${x}</text>` : '');
+    for (let y = Math.ceil(ymin / ys) * ys; y <= ymax; y += ys) s += `<line x1="${sx(xmin)}" y1="${sy(y)}" x2="${sx(xmax)}" y2="${sy(y)}" class="pg-grid"/>` + (y ? `<text x="${Math.max(pad - 4, Math.min(W - 16, sx(0) - 6))}" y="${sy(y) + 4}" class="pg-tick" text-anchor="end">${y}</text>` : '');
+    if (ymin <= 0 && ymax >= 0) s += `<line x1="${sx(xmin)}" y1="${sy(0)}" x2="${sx(xmax)}" y2="${sy(0)}" class="pg-axis"/><text x="${W - pad + 6}" y="${sy(0) + 4}" class="pg-tick">x</text>`;
+    if (xmin <= 0 && xmax >= 0) s += `<line x1="${sx(0)}" y1="${sy(ymin)}" x2="${sx(0)}" y2="${sy(ymax)}" class="pg-axis"/><text x="${sx(0) + 6}" y="${pad - 8}" class="pg-tick">y</text>`;
+    fns.forEach((f, i) => {
+      let d = '', pen = false, last = null; const N = 600;
+      for (let j = 0; j <= N; j++) { const x = xmin + (xmax - xmin) * j / N, y = f.fn(x, k);
+        if (!isFinite(y) || Math.abs(y) > 1e4) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + sx(x).toFixed(1) + ' ' + sy(y).toFixed(1) + ' '; pen = true;
+        if (y >= ymin && y <= ymax) last = [x, y]; }
+      const c = f.color || cols[i % cols.length];
+      s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" clip-path="url(#c${el.dataset.pid})"/>`;
+      if (f.label && last) s += `<text x="${Math.min(W - pad - 4, sx(last[0]))}" y="${Math.max(pad + 12, sy(last[1]) - 8)}" fill="${c}" class="pg-lab" text-anchor="end">${f.label}</text>`;
+    });
+    (P.points || []).forEach(p => { s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" class="${p[3] ? 'pg-open' : 'pg-pt'}"/>` + (p[2] ? `<text x="${sx(p[0]) + 7}" y="${sy(p[1]) - 7}" class="pg-lab">${p[2]}</text>` : ''); });
+    const r = roots();
+    r.forEach(x => { const y = fns[0].fn(x, k); s += `<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(Math.max(ymin, Math.min(ymax, 0)))}" class="pg-drop"/><circle cx="${sx(x)}" cy="${sy(y)}" r="5" class="pg-pt"/>`; });
+    el.querySelector('svg').innerHTML = s;
+    const o = el.querySelector('.pg-out');
+    if (o) o.innerHTML = r.length ? 'نقاط التقاطع (الحلول): ' + r.map(x => `<bdi>x = ${fmt(x)}</bdi>`).join('، ') : 'ما في تقاطع، يعني ما في حل.';
+    const kv = el.querySelector('.pg-k'); if (kv) kv.textContent = fmt(k);
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${(P.title || 'رسم بياني').replace(/"/g, '')}"></svg>`
+    + (S ? `<label class="pg-slider">${S.label || 'k'} = <bdi class="pg-k"></bdi><input type="range" min="${S.min}" max="${S.max}" step="${S.step || 0.5}" value="${S.value}"></label>` : '')
+    + (P.solve ? '<p class="pg-out"></p>' : '') + (P.caption ? `<p class="pg-cap">${P.caption}</p>` : '');
+  if (S) el.querySelector('input').addEventListener('input', e => { k = Number(e.target.value); draw(); });
+  draw();
+};
+</script>
+
+<script type="application/json" id="study-data">
+{
+  "subject": "المادة",
+  "grade": "الصف",
+  "note": "",
+  "lesson": "عنوان الدرس",
+  "pages": [10, 14],
+  "accent": "#0a8fb0",
+  "source": { "label": "كتاب الطالب", "url": "", "offset": 0 },
+  "goals": ["هدف الدرس الأول كما في الكتاب"],
+  "cards": [
+    { "title": "الفكرة", "text": "شرح قصير بكلماتك.", "book": "نص الكتاب بالضبط إن وجد", "page": 10, "figure": "" }
+  ],
+  "figures": { },
+  "textCards": [ ],
+  "terms": [["مصطلح", "Term"]],
+  "questions": [
+    { "topic": "الفكرة", "type": "mc", "q": "سؤال؟", "options": ["أ", "ب", "ج", "د"], "answer": 0, "why": "السبب.", "page": 10, "official": false,
+      "retry": { "type": "tf", "q": "صيغة ثانية للسؤال.", "answer": true, "why": "السبب." } }
+  ]
+}
+</script>
+
+<script>
+{
+const D = JSON.parse(document.getElementById('study-data').textContent
+  // LaTeX is full of backslashes and JSON wants each one doubled; double the ones that were left single.
+  .replace(/\\\\|\\(?!["\\\/]|u[0-9a-fA-F]{4}|[bfnrt](?![A-Za-z]))/g, m => m.length === 2 ? m : '\\\\'));
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L = ['أ','ب','ج','د','هـ'];
+let mathFailed = false;
+const DELIMS = [{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false}];
+function texFallback(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('textarea,script,style,.tex,.katex') ? 2 : 1 });
+  const nodes = []; while (w.nextNode()) if (/\$/.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const f = document.createDocumentFragment(); let last = 0; const t = n.nodeValue;
+    t.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, (m, a, b, i) => { f.append(t.slice(last, i)); const c = document.createElement('span'); c.className = 'tex'; c.dir = 'ltr'; c.textContent = a || b; f.append(c); last = i + m.length; });
+    f.append(t.slice(last)); n.replaceWith(f);
+  });
+}
+function M(el) {
+  if (window.renderMathInElement) { try { renderMathInElement(el, { delimiters: DELIMS, throwOnError: false, output: 'mathml', ignoredTags: ['script','noscript','style','textarea','pre','code'] }); } catch (_) { texFallback(el); } }
+  else if (mathFailed) texFallback(el);
+}
+window.addEventListener('load', () => { if (!window.renderMathInElement) mathFailed = true; M(document.body); });
+document.documentElement.style.setProperty('--accent', D.accent || '#0a8fb0');
+const src = D.source || {};
+const pg = p => {
+  if (p === undefined || p === null || p === '') return '';
+  const t = 'ص ' + ar(p);
+  return src.url ? `<a class="pg" href="${esc(src.url)}#page=${Number(p) + Number(src.offset || 0)}" target="_blank" rel="noopener">${t}</a>` : `<span class="pg">${t}</span>`;
+};
+const range = D.pages ? (Array.isArray(D.pages) ? `ص ${ar(D.pages[0])} إلى ${ar(D.pages[1])}` : 'ص ' + ar(D.pages)) : '';
+
+$('head').innerHTML = `<div class="bar"></div><div class="meta"><span>${esc(D.subject)}</span><span>·</span><span>${esc(D.grade)}</span>${D.note ? `<span class="note">${esc(D.note)}</span>` : ''}${range ? `<span>·</span>${src.url ? `<a class="pg" href="${esc(src.url)}#page=${Number(Array.isArray(D.pages) ? D.pages[0] : D.pages) + Number(src.offset || 0)}" target="_blank" rel="noopener">${range}</a>` : `<span class="pg">${range}</span>`}` : ''}</div>
+<h1>${esc(D.lesson)}</h1>${(D.goals || []).length ? `<ul class="goals">${D.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}`;
+
+const fig = k => { const f = (D.figures || {})[k]; return f && f.src ? `<figure><img src="${f.src}" alt="${esc(f.caption)}" loading="lazy"><figcaption>${esc(f.caption)} ${pg(f.page)}</figcaption></figure>` : ''; };
+$('cards').innerHTML = (D.cards || []).map((c, ci) => `<article class="card"${c.plot || c.wide ? ' style="grid-column:1/-1"' : ''}>${fig(c.figure)}<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.plot ? `<div class="plot" data-pid="c${ci}"></div>` : ''}${c.book ? `<p class="book">${esc(c.book)}</p>` : ''}<div class="foot">${pg(c.page)}</div></article>`).join('')
+  + (D.textCards || []).map(t => `<article class="card" style="grid-column:1/-1"><div class="text-card">${esc(t.text)}</div><div class="foot">${esc(t.label || '')} ${pg(t.page)}</div></article>`).join('');
+(D.cards || []).forEach((c, ci) => { if (c.plot) { const el = document.querySelector(`[data-pid="c${ci}"]`); try { window.ustadhPlot(el, c.plot); } catch (e) { el.textContent = ''; } } });
+if (!(D.terms || []).length) $('terms-sec').hidden = true;
+else $('terms').innerHTML = D.terms.map(t => `<div><dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd></div>`).join('');
+
+const Q = D.questions || [];
+const topics = [...new Set(Q.map(q => q.topic))];
+let st;
+const reset = () => { st = { round: 1, list: Q.map((_, i) => i), i: 0, res: {}, re: {}, pick: null, shown: false, draft: '' }; };
+reset();
+const cur = () => { const idx = st.list[st.i], b = Q[idx]; return st.round === 1 ? { ...b, idx } : { ...b, ...(b.retry || {}), idx, alt: !!b.retry }; };
+const store = () => st.round === 1 ? st.res : st.re;
+const sheet = $('sheet');
+
+function draw() {
+  if (!Q.length) { $('quiz-sec').hidden = true; return; }
+  const q = cur(), n = st.list.length, done = store()[q.idx];
+  const strip = `<div class="strip" style="--n:${n}">${st.list.map((ix, j) => { const r = store()[ix]; return `<i class="${r === true ? 'ok' : r === false ? 'bad' : j === st.i ? 'cur' : ''}"></i>`; }).join('')}</div>`;
+  const label = q.alt ? '<span class="tag alt">بصيغة ثانية</span>' : `<span class="tag">${q.official ? 'سؤال رسمي' : 'سؤال بنفس الأسلوب'}</span>`;
+  let body = '';
+  if (q.type === 'written') {
+    body = `<textarea id="ans" placeholder="اكتب جوابك بكلماتك…">${esc(st.draft)}</textarea>`;
+    if (!st.shown) body += `<div class="row"><button class="btn" data-act="show">اعرض الإجابة النموذجية</button></div>`;
+    else {
+      body += `<div class="fb model"><strong>الإجابة النموذجية</strong><p>${esc(q.model || q.why)}</p><p class="muted">${pg(q.page)}</p></div>`;
+      if (done === undefined) body += `<p class="muted" style="margin-top:12px">قارن بأمانة: جبت نفس الفكرة؟</p><div class="row"><button class="btn" data-self="1">جبتها</button><button class="btn ghost" data-self="0">ما جبتها</button></div>`;
+    }
+  } else {
+    const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.options, ans = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
+    body = `<div class="opts ${q.type === 'tf' ? 'tf' : ''}">${opts.map((o, j) => { let c = ''; if (st.pick !== null) { if (j === ans) c = 'right'; else if (j === st.pick) c = 'wrong'; } return `<button class="opt ${c}" data-j="${j}" ${st.pick !== null ? 'disabled' : ''}>${q.type === 'tf' ? '' : `<b>${L[j]}</b>`}${esc(o)}</button>`; }).join('')}</div>`;
+    if (st.pick !== null) { const ok = st.pick === ans; body += `<div class="fb ${ok ? '' : 'bad'}"><strong>${ok ? 'صح' : 'غلط'}</strong><p>${esc(q.why)}</p><p class="muted">${pg(q.page)}${!ok && st.round === 1 && q.retry ? ' · بنرجع لهالنقطة بصيغة ثانية' : ''}</p></div>`; }
+  }
+  sheet.innerHTML = `${strip}<div class="qmeta"><span>${st.round === 1 ? 'سؤال' : 'إعادة'} ${ar(st.i + 1)} من ${ar(n)}</span>${label}<span>${esc(q.topic)}</span></div><p class="q">${esc(q.q)}</p>${body}${done !== undefined ? `<div class="row"><button class="btn" data-act="next">${st.i + 1 < n ? 'التالي' : 'النتيجة'}</button></div>` : ''}`;
+  M(sheet);
+}
+
+function result() {
+  const miss = Q.map((_, i) => i).filter(i => st.res[i] === false), right = Q.length - miss.length - Q.filter((_, i) => st.res[i] === undefined).length;
+  const retried = st.round === 2, fixed = miss.filter(i => st.re[i] === true);
+  const stillWeak = topics.filter(t => miss.some(i => Q[i].topic === t && !(retried && st.re[i] === true)));
+  const weakAll = topics.filter(t => miss.some(i => Q[i].topic === t));
+  const pagesOf = t => [...new Set(Q.filter(q => q.topic === t).map(q => q.page).filter(p => p !== undefined))];
+  const today = new Date().toISOString().slice(0, 10);
+  const sum = `أستاذ · ${D.subject} · ${D.lesson} · ${today}\nالجولة الأولى: ${right}/${Q.length}` + (retried ? `\nالإعادة: ${fixed.length}/${miss.length}` : '') + `\nنقاط الضعف: ${stillWeak.length ? stillWeak.map(t => pagesOf(t).length ? `${t} (ص ${pagesOf(t).join('، ')})` : t).join('، ') : 'لا يوجد'}`;
+  sheet.innerHTML = `<div class="score">${ar(right)} / ${ar(Q.length)}</div><p class="muted">${retried ? `وبالإعادة صححت ${ar(fixed.length)} من ${ar(miss.length)}` : right === Q.length ? 'كلها صح. الخطوة الجاية: أسئلة أصعب.' : 'الجولة الأولى'}</p>
+  <div class="topics">${topics.map(t => { const ids = Q.map((_, i) => i).filter(i => Q[i].topic === t), r = ids.filter(i => st.res[i]).length, w = Math.round(r / ids.length * 100); return `<div class="trow"><span>${esc(t)}</span><div class="meter"><i class="${w < 60 ? 'low' : ''}" style="width:${w}%"></i></div><span class="muted">${ar(r)}/${ar(ids.length)}</span></div>`; }).join('')}</div>
+  ${weakAll.length ? `<h3>راجع هذي النقاط</h3><ul class="weak">${weakAll.map(t => `<li class="${stillWeak.includes(t) ? '' : 'fixed'}"><strong>${esc(t)}</strong>${pagesOf(t).length ? ' · ' + pagesOf(t).map(pg).join(' ') : ''}${stillWeak.includes(t) ? '' : ' · تحسّنت بالإعادة'}</li>`).join('')}</ul>` : ''}
+  <div class="row">${miss.length && !retried ? '<button class="btn" data-act="retry">أعد اللي غلطت فيه بصيغة ثانية</button>' : ''}<button class="btn ghost" data-act="restart">من البداية</button></div>
+  <h3 style="margin-top:26px">الملخص لأستاذ</h3><p class="muted">انسخه والصقه في المحادثة عشان يتحدّث ملف STUDY.md.</p>
+  <textarea id="sum" readonly></textarea><div class="row"><button class="btn ghost" data-act="copy">انسخ الملخص</button></div>`;
+  $('sum').value = sum;
+  M(sheet);
+}
+
+sheet.addEventListener('input', e => { if (e.target.id === 'ans') st.draft = e.target.value; });
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const q = st.list.length ? cur() : null, a = b.dataset.act;
+  if (b.dataset.j !== undefined && st.pick === null) { st.pick = +b.dataset.j; const ans = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer; store()[q.idx] = st.pick === ans; draw(); }
+  else if (b.dataset.self !== undefined) { store()[q.idx] = b.dataset.self === '1'; draw(); }
+  else if (a === 'show') { st.shown = true; draw(); }
+  else if (a === 'next') { st.pick = null; st.shown = false; st.draft = ''; if (st.i + 1 < st.list.length) { st.i++; draw(); } else result(); sheet.scrollIntoView({ block: 'nearest' }); }
+  else if (a === 'retry') { const m = Q.map((_, i) => i).filter(i => st.res[i] === false); st = { ...st, round: 2, list: m, i: 0, re: {}, pick: null, shown: false }; draw(); }
+  else if (a === 'restart') { reset(); draw(); }
+  else if (a === 'copy') { const t = $('sum'); try { navigator.clipboard.writeText(t.value).then(() => { b.textContent = 'تم النسخ'; }, () => t.select()); } catch (_) { t.select(); } }
+});
+draw();
+}
+</script>
+</body>
+</html>
